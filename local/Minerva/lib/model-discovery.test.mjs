@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdtemp, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, isAbsolute, join, relative } from "node:path";
+
+async function loadSubject(path) {
+  try {
+    const { createJiti } = await import("jiti");
+    return createJiti(import.meta.url).import(path);
+  } catch {
+    return import(path);
+  }
+}
+
+const { buildModelsListUrl, parseDiscoveredModels } = await loadSubject("./model-discovery.ts");
+const { resolveModelDiscoveryAuth } = await loadSubject("./model-discovery-auth.ts");
+
+test("builds protocol-appropriate model list URLs", () => {
+  assert.equal(buildModelsListUrl("https://api.example.com/v1/", "openai-completions").toString(), "https://api.example.com/v1/models");
+  assert.equal(buildModelsListUrl("https://api.anthropic.com", "anthropic-messages").toString(), "https://api.anthropic.com/v1/models?limit=1000");
+  assert.equal(buildModelsListUrl("https://generativelanguage.googleapis.com", "google-generative-ai").toString(), "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000");
+  assert.equal(buildModelsListUrl("https://api.example.com/custom/models", "openai-responses").toString(), "https://api.example.com/custom/models");
+});
+
+test("parses OpenAI, Anthropic, Google, and string model lists", () => {
+  assert.deepEqual(parseDiscoveredModels({ data: [{ id: "gpt-5" }, { id: "claude", display_name: "Claude" }] }), [
+    { id: "claude", name: "Claude" },
+    { id: "gpt-5" },
+  ]);
+  assert.deepEqual(parseDiscoveredModels({ models: [{ name: "models/gemini-2.5-pro", displayName: "Gemini 2.5 Pro" }] }), [
+    { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro" },
+  ]);
+  assert.deepEqual(parseDiscoveredModels(["zeta", "alpha", "alpha"]), [
+    { id: "alpha" },
+    { id: "zeta" },
+  ]);
+});
+
+test("resolves environment-backed headers without an API key", async () => {
+  const agentDir = await mkdtemp(join(tmpdir(), "minerva-discovery-test-"));
+  const previousDir = process.env.PI_CODING_AGENT_DIR;
+  const previousToken = process.env.PI_WEB_DISCOVERY_TEST_TOKEN;
+  process.env.PI_CODING_AGENT_DIR = agentDir;
+  process.env.PI_WEB_DISCOVERY_TEST_TOKEN = "resolved-token";
+  try {
+    const auth = await resolveModelDiscoveryAuth("pi-web-header-only-test", {
+      baseUrl: "https://example.invalid/v1",
+      api: "openai-completions",
+      headers: { "X-Discovery-Token": "$PI_WEB_DISCOVERY_TEST_TOKEN" },
+    });
+    assert.equal(auth.apiKey, undefined);
+    assert.deepEqual(auth.headers, { "X-Discovery-Token": "resolved-token" });
+  } finally {
+    if (previousDir === undefined) delete process.env.PI_CODING_AGENT_DIR; else process.env.PI_CODING_AGENT_DIR = previousDir;
+    if (previousToken === undefined) delete process.env.PI_WEB_DISCOVERY_TEST_TOKEN; else process.env.PI_WEB_DISCOVERY_TEST_TOKEN = previousToken;
+    const resolved = await realpath(agentDir);
+    const withinTemp = relative(await realpath(tmpdir()), resolved);
+    assert.ok(!isAbsolute(withinTemp) && !withinTemp.startsWith("..") && basename(resolved).startsWith("minerva-discovery-test-"));
+    await rm(resolved, { recursive: true, force: true });
+  }
+});
