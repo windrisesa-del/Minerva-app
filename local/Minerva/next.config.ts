@@ -12,6 +12,10 @@ try {
 } catch { /* package not found, use default */ }
 
 const nextConfig: NextConfig = {
+  ...(process.env.NODE_ENV === "production" ? {
+    distDir: ".next-production",
+    typescript: { tsconfigPath: "tsconfig.production.json" },
+  } : {}),
   outputFileTracingRoot: configDir,
   serverExternalPackages: [
     "undici",

@@ -162,7 +162,7 @@ export function AssignmentSummary({
   const showingSession = Boolean(sessionView);
   const lastSessionRef = useRef<{ assignmentId: string; title: string | null; view: ReactNode } | null>(null);
   if (showingSession && sessionView) {
-    lastSessionRef.current = { assignmentId, title: sessionTitle, view: sessionView };
+    lastSessionRef.current = { assignmentId, title: sessionTitle ?? null, view: sessionView };
   }
   const prevStateRef = useRef<{ assignmentId: string; showingSession: boolean }>({
     assignmentId,
@@ -397,7 +397,7 @@ export function AssignmentSummary({
           key="session-view"
           className={`assignment-view-layer is-session${transitionMode === "to-session" ? " is-entering" : ""}`}
         >
-          {renderSessionContent(sessionTitle, sessionView)}
+          {renderSessionContent(sessionTitle ?? null, sessionView)}
         </div>
       ) : (
         <div

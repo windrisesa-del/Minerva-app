@@ -63,7 +63,7 @@ function displayTitle(workbench: AssignmentWorkbenchRecord): string {
   return formatDisplayTitle(workbench.createdAt, workbench.title);
 }
 
-export function workbenchProcessingFailed(workbench: AssignmentWorkbenchRecord): boolean {
+function workbenchProcessingFailed(workbench: AssignmentWorkbenchRecord): boolean {
   const processingCompleted = workbench.sessions.some((session) => (
     session.role === "summarizer" && session.status === "completed"
   ));

@@ -17,6 +17,12 @@
       background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 34%);
       mask-image: linear-gradient(180deg, transparent, black 112px);
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .minerva-startup-splash.is-leaving,
+      .minerva-startup-splash.is-leaving .minerva-startup-mark {
+        animation-duration: 200ms;
+      }
+    }
   </style>
 </head>
 <body>
@@ -40,7 +46,6 @@
   <script>
     const host = window.chrome.webview;
     const splash = document.querySelector(".minerva-startup-splash");
-    const shine = document.querySelector(".minerva-startup-shine");
     const themeButton = document.querySelector(".minerva-startup-theme");
     const prefersDark = matchMedia("(prefers-color-scheme: dark)");
     const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -96,26 +101,10 @@
       }).catch(() => {});
     });
 
-    const firstCycle = new Promise(resolve => {
-      if (prefersReducedMotion.matches) {
-        setTimeout(resolve, 420);
-        return;
-      }
-      const fallback = setTimeout(finish, 2700);
-      function finish(event) {
-        if (event && event.animationName !== "minerva-startup-shimmer") return;
-        clearTimeout(fallback);
-        shine.removeEventListener("animationiteration", finish);
-        resolve();
-      }
-      shine.addEventListener("animationiteration", finish);
-    });
-
     host.addEventListener("message", async function reveal({ data }) {
       if (data !== "minerva:reveal") return;
       host.removeEventListener("message", reveal);
       themeButton.disabled = true;
-      await firstCycle;
       splash.classList.add("is-leaving");
       const fade = splash.getAnimations().find(animation => animation.animationName === "minerva-startup-curtain-out");
       if (fade) await fade.finished.catch(() => {});

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "next-env.d.ts", "*.ts", "app/**/*.ts", "app/**/*.tsx",
+    "components/**/*.ts", "components/**/*.tsx", "hooks/**/*.ts", "hooks/**/*.tsx",
+    "lib/**/*.ts", "lib/**/*.tsx", ".next-production/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", "vendor", "backend", "services", ".next"]
+}

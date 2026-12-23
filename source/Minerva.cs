@@ -33,6 +33,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        StartupTrace.Mark("host.main");
         bool firstInstance;
         string directory = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory).ToUpperInvariant();
         string installation;
@@ -194,6 +195,7 @@ internal sealed partial class MinervaWindow : Form
     private async Task StartAsync()
     {
         if (starting) return;
+        StartupTrace.Mark("host.shown");
         starting = true;
         workspaceFailed = false;
 #if !APP_WINDOW_TITLEBAR
@@ -203,6 +205,8 @@ internal sealed partial class MinervaWindow : Form
         ShowStartupStatus("正在启动 Minerva…", canRetry: false);
         try
         {
+            StartupTrace.Mark("host.services.begin");
+            var services = NativeStartup.RunAsync(PortableDirectory);
             if (browser != null)
             {
                 var previousBrowser = browser;
@@ -214,13 +218,13 @@ internal sealed partial class MinervaWindow : Form
                 string runtime = Path.Combine(PortableDirectory, "runtime");
                 string webViewRuntime = Path.Combine(runtime, "webview2");
                 string profile = Path.Combine(runtime, "profiles", WebViewProfile);
+                StartupTrace.Mark("host.environment.begin");
                 environment = await CoreWebView2Environment.CreateAsync(webViewRuntime, profile);
+                StartupTrace.Mark("host.environment.end");
             }
             if (IsDisposed) return;
             var splashFinished = NewSignal();
             var splashStartup = StartSplashAsync(splashFinished);
-            await StartLocalServicesAsync();
-            if (IsDisposed) return;
 
             browser = new WebView2
             {
@@ -229,13 +233,19 @@ internal sealed partial class MinervaWindow : Form
                 Visible = false
             };
             workspace.Controls.Add(browser);
+            StartupTrace.Mark("host.workspace-webview.begin");
             await browser.EnsureCoreWebView2Async(environment);
             if (IsDisposed) return;
+            StartupTrace.Mark("host.workspace-webview.end");
             await ConfigureBrowserAsync();
+            StartupTrace.Mark("host.workspace-configured");
+            await services;
+            StartupTrace.Mark("host.services.end");
             if (IsDisposed || workspaceFailed) return;
 
             workspaceReady = NewSignal();
             browser.Show();
+            StartupTrace.Mark("host.navigate");
             browser.CoreWebView2.Navigate(workspaceLocation.AbsoluteUri);
             await WaitForAsync(workspaceReady.Task, 180000, "等待 Minerva 工作台加载超时，请重试。");
             if (IsDisposed || workspaceFailed) return;
@@ -262,6 +272,7 @@ internal sealed partial class MinervaWindow : Form
                     workspaceCaption = startupCaption;
                     workspaceCaptionForeground = Color.Empty;
                 }
+                StartupTrace.Mark("host.startup-error:" + error.GetType().Name);
                 ShowError(error.Message);
             }
         }
@@ -270,6 +281,7 @@ internal sealed partial class MinervaWindow : Form
             workspaceReady = null;
             starting = false;
             DismissSplash();
+            if (!workspaceFailed && !IsDisposed && browser != null && browser.Visible) StartupTrace.Mark("host.interactive");
             if (!IsDisposed)
             {
                 UpdateNavigationButtons();
@@ -298,10 +310,12 @@ internal sealed partial class MinervaWindow : Form
             host.Controls.Add(splash);
             workspace.Controls.Add(host);
             host.BringToFront();
+            StartupTrace.Mark("host.splash-webview.begin");
             await WaitForAsync(splash.EnsureCoreWebView2Async(environment), 5000, "启动动画初始化超时。");
             if (host.IsDisposed) return null;
 
             var ready = NewSignal();
+            StartupTrace.Mark("host.splash-webview.end");
             ConfigureSplash(host, splash.CoreWebView2, ready, finished);
             splash.CoreWebView2.Navigate(SplashPage.AbsoluteUri);
             await WaitForAsync(ready.Task, 5000, "等待启动动画超时。");
@@ -321,6 +335,7 @@ internal sealed partial class MinervaWindow : Form
     {
         try
         {
+            StartupTrace.Mark("host.reveal");
             splash.CoreWebView2.PostWebMessageAsString("minerva:reveal");
             await WaitForAsync(finished, 4000, "启动动画过渡超时。");
         }
@@ -382,8 +397,8 @@ internal sealed partial class MinervaWindow : Form
         {
             if (startupSplashHost != host || args.Source != SplashPage.AbsoluteUri) return;
             string message = args.WebMessageAsJson;
-            if (message == "\"minerva:splash-ready\"") ready.TrySetResult(true);
-            else if (message == "\"minerva:splash-finished\"") finished.TrySetResult(true);
+            if (message == "\"minerva:splash-ready\"") { StartupTrace.Mark("host.splash-ready"); ready.TrySetResult(true); }
+            else if (message == "\"minerva:splash-finished\"") { StartupTrace.Mark("host.splash-finished"); finished.TrySetResult(true); }
             else if (!UpdateTitleBarMessage(message, startup: true)) UpdateFrameTheme(message, startup: true);
         };
     }
@@ -433,7 +448,7 @@ internal sealed partial class MinervaWindow : Form
 #if !APP_WINDOW_TITLEBAR
             if (HandleWebCaptionMessage(message)) return;
 #endif
-            if (message == "\"minerva:startup-ready\"") { if (workspaceReady != null) workspaceReady.TrySetResult(true); }
+            if (message == "\"minerva:startup-ready\"") { if (workspaceReady != null) { StartupTrace.Mark("host.startup-ready"); workspaceReady.TrySetResult(true); } }
             else if (!UpdateTitleBarMessage(message)) UpdateFrameTheme(message);
         };
         engine.NavigationStarting += (sender, args) =>
@@ -613,60 +628,5 @@ internal sealed partial class MinervaWindow : Form
         startupError.BringToFront();
         LayoutCaptionButtons();
         if (retry.Enabled) retry.Focus();
-    }
-
-    private static async Task StartLocalServicesAsync()
-    {
-        string script = Path.Combine(PortableDirectory, "minerva-start.ps1");
-        if (!File.Exists(script))
-            throw new FileNotFoundException("找不到 Minerva 启动脚本。请确认 Minerva.exe 与 local 文件夹放在一起。", script);
-
-        string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
-        var startInfo = new ProcessStartInfo(powershell) {
-            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + script + "\"",
-            WorkingDirectory = Path.GetDirectoryName(script),
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-        using (var process = Process.Start(startInfo))
-        {
-            var diagnostics = new StringBuilder();
-            var outputClosed = NewSignal();
-            var errorClosed = NewSignal();
-            const int diagnosticLimit = 1600;
-            DataReceivedEventHandler collect = (sender, args) => {
-                if (args.Data == null) return;
-                lock (diagnostics)
-                {
-                    diagnostics.AppendLine(args.Data);
-                    if (diagnostics.Length > diagnosticLimit)
-                        diagnostics.Remove(0, diagnostics.Length - diagnosticLimit);
-                }
-            };
-            process.OutputDataReceived += (sender, args) =>
-            {
-                if (args.Data == null) outputClosed.TrySetResult(true);
-                else collect(sender, args);
-            };
-            process.ErrorDataReceived += (sender, args) =>
-            {
-                if (args.Data == null) errorClosed.TrySetResult(true);
-                else collect(sender, args);
-            };
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-            // The long-lived services may inherit the launcher's output handles.
-            if (!await Task.Run(() => process.WaitForExit(650000)))
-                throw new TimeoutException("等待 Minerva 本地服务启动超时。");
-            if (process.ExitCode != 0)
-            {
-                await Task.WhenAny(Task.WhenAll(outputClosed.Task, errorClosed.Task), Task.Delay(750));
-                lock (diagnostics)
-                    throw new InvalidOperationException("Minerva 服务启动失败（退出码 " + process.ExitCode + "）。\n"
-                        + diagnostics.ToString().Trim());
-            }
-        }
     }
 }

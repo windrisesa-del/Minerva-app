@@ -154,6 +154,19 @@ try {
             $owner = Get-LocalListener $port
             if ($owner) { Stop-Process -Id $owner.Id }
         }
+        # A background Wiki may still be loading before the listener appears.
+        $identity = Join-Path $runtime "wiki-process.txt"
+        if (Test-Path -LiteralPath $identity) {
+            $fields = [IO.File]::ReadAllText($identity).Split('|')
+            if ($fields.Length -eq 2 -and $fields[0] -match '^[0-9]+$') {
+                $pending = Get-Process -Id ([int]$fields[0]) -ErrorAction SilentlyContinue
+                if ($pending -and $pending.Path -eq $node -and $pending.StartTime.ToUniversalTime().Ticks.ToString() -eq $fields[1]) {
+                    $pending.Kill()
+                    [void]$pending.WaitForExit(5000)
+                }
+            }
+            Remove-Item -LiteralPath $identity
+        }
         if (Get-LocalListener $dbPort) {
             & "$pgBin\pg_ctl.exe" -D $dbRoot -m fast -w stop
             if ($LASTEXITCODE -ne 0) { throw "PostgreSQL shutdown failed." }
@@ -218,7 +231,9 @@ bodyParserLimit: 5mb
         }
     }
     Start-LocalService "api" $apiPort "$apiUrl/api/health" $python $backendRoot @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "$apiPort") 60
+    $existingWeb = Get-LocalListener $webPort
     Start-LocalService "web" $webPort $webUrl $node $webRoot @(".\node_modules\next\dist\bin\next", "dev", "-H", "127.0.0.1", "-p", "$webPort") 240
+    if (-not $existingWeb) { [IO.File]::WriteAllText((Join-Path $runtime "web-mode.txt"), "development") }
     Write-Output "Minerva is ready: $webUrl"
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)

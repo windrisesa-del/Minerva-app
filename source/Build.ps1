@@ -33,7 +33,7 @@ $manifest = Join-Path $PSScriptRoot 'Minerva.manifest'
 $icon = Join-Path $webRoot 'app\favicon.ico'
 $webViewCore = Join-Path $appDirectory 'Microsoft.Web.WebView2.Core.dll'
 $webViewForms = Join-Path $appDirectory 'Microsoft.Web.WebView2.WinForms.dll'
-$sources = @((Join-Path $PSScriptRoot 'Minerva.cs'), (Join-Path $PSScriptRoot 'WindowTitleBar.cs'))
+$sources = @((Join-Path $PSScriptRoot 'Minerva.cs'), (Join-Path $PSScriptRoot 'WindowTitleBar.cs'), (Join-Path $PSScriptRoot 'NativeStartup.cs'))
 try {
     [IO.File]::WriteAllText($resourcePath, $page, [Text.Encoding]::UTF8)
     if ($WinUIPreview) {
@@ -47,7 +47,7 @@ try {
     & $csc /nologo /target:winexe /platform:x64 /optimize+ "/out:$OutputPath" `
         "/win32manifest:$manifest" "/win32icon:$icon" `
         "/resource:$resourcePath,Minerva.Startup.html" `
-        "/reference:$webViewCore" "/reference:$webViewForms" @sources
+        "/reference:$webViewCore" "/reference:$webViewForms" "/reference:System.Web.Extensions.dll" @sources
     if ($LASTEXITCODE -ne 0) { throw "Minerva compilation failed ($LASTEXITCODE)." }
 } finally {
     Remove-Item -LiteralPath $resourcePath -ErrorAction SilentlyContinue

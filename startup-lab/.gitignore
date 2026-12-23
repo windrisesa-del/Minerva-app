@@ -1,0 +1,9 @@
+# Only ship repeatable release checks. Local fixtures, traces and captures may contain user data.
+/*
+!/.gitignore
+!/benchmark-release.ps1
+!/validate-release.ps1
+!/test-release.ps1
+!/ReleaseCollision.cs
+!/make-waterfall.py
+!/summarize.py

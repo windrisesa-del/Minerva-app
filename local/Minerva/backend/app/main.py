@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -21,7 +23,6 @@ from .assignment_import import (
 from .assignment_cleanup import discard_imported_assignment
 from .assessment_adapter import apply_adapter_assessment, read_adapter_input
 from .db import get_session, initialize_database
-from .document_parser import parse_uploaded_document
 from .minerva_tools import assignment_processing_state, read_minerva, write_minerva
 from .models import Assignment, AssignmentFolder, AuditLog, Teacher
 from .student_roster import StudentSyncIn, upsert_students
@@ -33,6 +34,15 @@ APP_DIR = Path(__file__).resolve().parent
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    # The desktop host imports this module in parallel with PostgreSQL startup.
+    # Only open SQL connections after it verifies the listener and data directory.
+    gate = os.environ.pop("MINERVA_DB_READY_FILE", None)
+    if gate:
+        async with asyncio.timeout(90):
+            while not Path(gate).is_file():
+                await asyncio.sleep(0.02)
+        if Path(gate).read_bytes() != b"verified":
+            raise RuntimeError("Local database verification failed")
     initialize_database()
     yield
 
@@ -789,6 +799,8 @@ def assignment_detail(assignment_id: UUID, session: Session = Depends(get_sessio
 
 @app.post("/api/document/parse")
 def document_parse(body: DocumentParseRequest):
+    from .document_parser import parse_uploaded_document
+
     try:
         return parse_uploaded_document(body.path)
     except ValueError as error:
