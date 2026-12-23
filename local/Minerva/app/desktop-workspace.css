@@ -1,0 +1,773 @@
+/* Layout for the native WebView2 host. */
+:root {
+  --desktop-titlebar-height: 38px;
+  --desktop-search-scrim: rgb(25 21 17 / .40);
+}
+.minerva-desktop {
+  --desktop-rail-width: clamp(192px, 20vw, 250px);
+  --desktop-line: color-mix(in srgb, var(--border) 78%, transparent);
+}
+.minerva-app.minerva-desktop,
+html.dark .minerva-app.minerva-desktop { background: var(--desktop-shell-fill) !important; }
+.minerva-desktop :is(.minerva-sidebar-frame, .minerva-sidebar-content, .student-center, .assignment-center),
+.minerva-desktop .minerva-main-column:not([data-chat-active="true"]) {
+  background: var(--desktop-shell-fill);
+}
+.minerva-desktop :is(.minerva-right-panel, .minerva-right-panel-header),
+.minerva-desktop .minerva-main-column:not([data-chat-active="true"]) :is(.minerva-topbar, .minerva-topbar-row):not(.assignment-session-topbar) {
+  background: var(--desktop-shell-fill) !important;
+}
+.minerva-desktop .minerva-topbar,
+.minerva-desktop .minerva-topbar-row {
+  background: var(--surface-elevated) !important;
+}
+.minerva-desktop .minerva-main-column[data-chat-active="true"] {
+  --bg: var(--workspace-paper-fill);
+}
+.minerva-desktop .minerva-main-column[data-chat-active="true"] .minerva-topbar-row {
+  background: var(--bg) !important;
+}
+.minerva-desktop .minerva-topbar-row.assignment-session-topbar {
+  background: var(--workspace-paper-fill) !important;
+}
+.minerva-desktop .minerva-topbar { box-shadow: none; }
+.minerva-desktop .minerva-topbar-title {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.minerva-desktop .minerva-topbar-row > button:is(.minerva-desktop-icon, .minerva-desktop-action) {
+  border-radius: 0;
+  border-inline-start: 1px solid var(--desktop-line);
+  align-self: stretch;
+}
+.minerva-desktop .minerva-chat-welcome {
+  padding-inline: clamp(14px, 4%, 44px);
+}
+.minerva-desktop .minerva-chat-welcome .minerva-welcome-card {
+  max-width: 650px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.minerva-desktop .minerva-chat-welcome .minerva-welcome-brand {
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  margin: 0 6px 4px !important;
+}
+.minerva-desktop .minerva-chat-welcome .minerva-wordmark {
+  font-size: clamp(24px, 3vw, 39px) !important;
+}
+.minerva-desktop .minerva-chat-welcome .minerva-composer {
+  max-width: none;
+}
+.minerva-desktop .minerva-composer-attachment {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.minerva-shortcut.is-inline {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+}
+/* Inline shortcut: a flat ghost button matching the "+" attachment button. */
+.minerva-shortcut.is-inline .minerva-shortcut-orb {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.12s;
+}
+.minerva-shortcut.is-inline .minerva-shortcut-orb::before {
+  content: none;
+}
+.minerva-shortcut.is-inline .minerva-shortcut-orb:hover,
+.minerva-shortcut.is-inline .minerva-shortcut-orb:active {
+  transform: none;
+  background: var(--bg-hover);
+  box-shadow: none;
+}
+.minerva-shortcut.is-inline.is-open .minerva-shortcut-orb {
+  background: var(--bg-selected);
+}
+.minerva-shortcut.is-inline .minerva-shortcut-orb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.minerva-shortcut.is-inline .minerva-shortcut-emblem {
+  filter: none;
+}
+.minerva-shortcut.is-inline .minerva-shortcut-emblem svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.minerva-shortcut.is-inline .minerva-shortcut-orb:hover .minerva-shortcut-emblem svg,
+.minerva-shortcut.is-inline.is-open .minerva-shortcut-emblem svg {
+  transform: rotate(45deg) scale(1.1);
+}
+.minerva-shortcut.is-inline.is-open .minerva-shortcut-emblem {
+  opacity: 1;
+  transform: none;
+}
+.minerva-shortcut.is-inline .minerva-shortcut-close {
+  display: none;
+}
+.assignment-workbench-shortcut-footer {
+  flex-shrink: 0;
+  padding: 0 52px 18px 16px;
+}
+.assignment-workbench-shortcut-footer > div {
+  max-width: 820px;
+  margin-inline: auto;
+  padding-inline-start: 49px;
+}
+.minerva-desktop .minerva-desktop-workspace-toggle {
+  width: auto !important;
+  padding-inline: 12px !important;
+  gap: 6px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .assignment-workbench-shortcut-footer { padding-inline-end: 16px; }
+  .minerva-desktop .minerva-desktop-workspace-toggle span { display: none; }
+}
+
+.minerva-desktop .minerva-new-chat-entry,
+.minerva-desktop .minerva-new-chat-entry:focus-visible {
+  background: transparent;
+  color: var(--text);
+}
+.minerva-desktop .minerva-new-chat-entry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.minerva-desktop .minerva-new-chat-entry:hover:not(:disabled) {
+  background: light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 25%));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%);
+}
+.minerva-desktop .minerva-sidebar-header-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  transition: background 140ms ease, color 140ms ease;
+}
+.minerva-desktop .minerva-sidebar-header-button:hover {
+  border-color: transparent;
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.minerva-desktop .minerva-sidebar-header-button:active {
+  border-color: transparent;
+  background: var(--bg-selected);
+  color: var(--text);
+}
+.minerva-desktop .minerva-sidebar-header-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (width > 640px) {
+  .minerva-desktop .sidebar-container {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: var(--desktop-rail-width);
+    height: 100%;
+    flex: 0 0 auto;
+    overflow: hidden;
+    background: var(--desktop-shell-fill);
+    transition: none;
+  }
+  .minerva-desktop .sidebar-container.sidebar-closed {
+    width: 0;
+    border: 0;
+  }
+  .minerva-desktop .minerva-sidebar-frame {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--desktop-shell-fill);
+  }
+  .minerva-desktop .minerva-sidebar-header { padding: 12px 12px 8px !important; }
+  .minerva-desktop .minerva-new-chat-entry { margin-bottom: 3px; }
+  .minerva-desktop .minerva-project-nav { padding-block-start: 6px; }
+  .minerva-desktop .minerva-project-heading { padding-block: 5px 3px; }
+  .minerva-desktop .minerva-recent-heading { margin-top: 7px; padding-block-start: 8px; }
+  .minerva-desktop .right-panel-container.right-panel-closed { visibility: hidden; }
+}
+@media (min-width: 960px) {
+  .minerva-desktop .right-panel-container > * { width: 100%; }
+}
+
+.minerva-desktop-action,
+.minerva-desktop-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.minerva-desktop-icon { width: 30px; padding: 0; flex: 0 0 auto; }
+.minerva-desktop-action:not(:disabled):hover,
+.minerva-desktop-icon:not(:disabled):hover,
+.minerva-desktop-list-row:hover { color: var(--text); background: var(--bg-hover); }
+.minerva-desktop-action:disabled { opacity: .52; cursor: default; }
+.minerva-desktop-action:focus-visible,
+.minerva-desktop-icon:focus-visible,
+.minerva-desktop-list-row:focus-visible,
+.minerva-desktop [data-desktop-panel-mode]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.minerva-desktop-workspace-nav {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  padding-inline: 8px;
+}
+.minerva-desktop-workspace-nav [aria-pressed="true"] {
+  background: var(--bg-selected);
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.minerva-desktop-resource,
+.minerva-desktop-session-panel { display: flex; flex-direction: column; height: 100%; }
+.minerva-desktop-resource-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--desktop-line);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.minerva-desktop-resource-toolbar > span,
+.minerva-desktop-list-row span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.minerva-desktop-resource-toolbar input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--desktop-line);
+  border-radius: 7px;
+  padding: 6px 9px;
+  background: var(--surface-elevated);
+  color: var(--text);
+}
+.minerva-desktop-resource-list { overflow-y: auto; padding: 8px; }
+.minerva-desktop-resource-list > p,
+.minerva-desktop-panel-copy,
+.minerva-desktop-search-results > p {
+  padding: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.minerva-desktop-list-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+.minerva-desktop-list-row svg { flex: 0 0 auto; color: var(--accent); }
+.minerva-desktop-list-row strong,
+.minerva-desktop-list-row small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.minerva-desktop-list-row strong { font-size: 13px; font-weight: 580; }
+.minerva-desktop-list-row small { color: var(--text-muted); font-size: 11px; }
+.minerva-desktop-change-count { padding: 6px 16px 0; font: 12px var(--font-mono); }
+.minerva-desktop-change-count span:first-child,
+.minerva-desktop-change-code[data-status="A"],
+.minerva-desktop-change-code[data-status="U"] { color: var(--success); }
+.minerva-desktop-change-count span:last-child,
+.minerva-desktop-change-code[data-status="D"] { color: var(--warning); }
+.minerva-desktop-change-code { margin-inline-start: auto; font: 12px var(--font-mono); }
+.minerva-desktop-session-panel { overflow-y: auto; }
+.minerva-desktop-session-panel header {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-bottom: 1px solid var(--desktop-line);
+}
+.minerva-desktop-session-panel header p {
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.minerva-desktop-session-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+
+.minerva-desktop-search {
+  position: fixed;
+  inset: 13vh 0 auto;
+  margin: 0 auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: 72dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  color: var(--text);
+  background: transparent;
+  box-shadow: var(--shadow-soft);
+}
+.minerva-desktop-search::backdrop { background: var(--desktop-search-scrim); }
+/* Paint above the window buttons while keeping them inside the modal's interactive area. */
+.minerva-desktop-search.is-window-scoped {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
+}
+.minerva-desktop-search.is-window-scoped::backdrop { background: transparent; }
+.minerva-desktop-search.is-window-scoped::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--desktop-search-scrim);
+  pointer-events: none;
+}
+.minerva-desktop-search.is-window-scoped > .minerva-desktop-search-surface {
+  position: relative;
+  z-index: 2;
+  width: min(560px, calc(100vw - 32px));
+  max-height: 72dvh;
+  margin: 13vh auto 0;
+  overflow: auto;
+  border-radius: 15px;
+  box-shadow: var(--shadow-soft);
+}
+.minerva-desktop-search.is-window-scoped > .minerva-desktop-window-chrome { z-index: 0; }
+.minerva-desktop-search-surface {
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  background: var(--surface-elevated);
+}
+.minerva-desktop-search form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.minerva-desktop-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 4px;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+}
+.minerva-desktop-search-results { max-height: 54dvh; overflow-y: auto; padding: 7px; }
+
+.minerva-shell-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.minerva-desktop {
+  flex-direction: column;
+  --desktop-area-rail-width: 53px;
+}
+.minerva-desktop-appbar {
+  position: relative;
+  z-index: 3;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  background: var(--desktop-shell-fill);
+}
+.minerva-desktop-appbar.is-window-titlebar {
+  min-height: var(--desktop-titlebar-height);
+  height: var(--desktop-titlebar-height);
+  padding: 0 var(--desktop-titlebar-right, 144px) 0 var(--desktop-titlebar-left, 162px);
+  user-select: none;
+  app-region: drag;
+  -webkit-app-region: drag;
+}
+.minerva-desktop-appbar.is-window-titlebar .minerva-desktop-icon {
+  width: 28px;
+  height: 28px;
+}
+.minerva-desktop-appbar.is-window-titlebar .minerva-desktop-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.minerva-desktop-appbar.is-window-titlebar :is(button, a) {
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+.minerva-desktop.has-web-caption {
+  box-sizing: border-box;
+  padding-block-start: var(--desktop-titlebar-grip, 0px);
+}
+.minerva-desktop-caption-left {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: stretch;
+}
+.minerva-desktop-caption-identity {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: calc(var(--desktop-titlebar-height) * .1875);
+  padding-inline-start: calc(var(--desktop-titlebar-height) * .3125);
+  width: calc(var(--desktop-titlebar-height) * 2.875);
+  color: var(--text);
+  font: normal calc(var(--desktop-titlebar-height) * .46875) Perpetua, Georgia, serif;
+}
+.minerva-desktop-caption-mark {
+  width: calc(var(--desktop-titlebar-height) * .40625);
+  aspect-ratio: 1;
+  background: url("/favicon.ico") center / contain no-repeat;
+}
+.minerva-desktop-caption-button {
+  display: grid;
+  place-items: center;
+  appearance: none;
+  width: calc(var(--desktop-titlebar-height) * .8125);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  background: transparent;
+  font: normal calc(var(--desktop-titlebar-height) / 3) "Segoe MDL2 Assets";
+  cursor: default;
+}
+.minerva-desktop-caption-button:is(:hover, :active):enabled {
+  background: color-mix(in srgb, var(--desktop-shell-fill) 92%, var(--text));
+}
+.minerva-desktop-caption-button:disabled { opacity: .36; }
+.minerva-desktop-caption-button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -3px;
+}
+.minerva-desktop-window-chrome {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.minerva-desktop-window-grip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 16px 1fr 16px;
+  height: var(--desktop-titlebar-grip, 0px);
+  pointer-events: auto;
+  cursor: ns-resize;
+}
+.minerva-desktop-window-grip > :first-child { cursor: nwse-resize; }
+.minerva-desktop-window-grip > :last-child { cursor: nesw-resize; }
+.minerva-desktop-window-buttons {
+  position: absolute;
+  inset: var(--desktop-titlebar-grip, 0px) 0 auto auto;
+  display: flex;
+  height: var(--desktop-titlebar-height);
+  pointer-events: auto;
+}
+.minerva-desktop-window-buttons .minerva-desktop-caption-button {
+  width: calc(var(--desktop-titlebar-height) * 1.3125);
+  font-size: calc(var(--desktop-titlebar-height) * .2916667);
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+.minerva-desktop-caption-button[data-minerva-window-action="close"]:is(:hover, :active) { background: #f6d7d5; }
+html.dark .minerva-desktop-caption-button[data-minerva-window-action="close"]:is(:hover, :active) { background: #552422; }
+@media (forced-colors: active) {
+  .minerva-desktop-caption-button { color: ButtonText; }
+  .minerva-desktop-caption-button:disabled { opacity: 1; color: GrayText; }
+  .minerva-desktop-caption-button:focus-visible { outline-color: Highlight; }
+}
+.minerva-desktop:has(> .is-window-titlebar) ~ .settings-dialog-backdrop {
+  --settings-titlebar-inset: calc(var(--desktop-titlebar-height) + var(--desktop-titlebar-grip, 0px));
+  inset-block-start: var(--settings-titlebar-inset);
+}
+
+/* The visual layer reaches the top edge without covering the window controls' hit area. */
+.minerva-desktop.has-web-caption ~ .settings-dialog-backdrop::before {
+  inset-block-start: calc(-1 * var(--settings-titlebar-inset));
+}
+
+.minerva-desktop:has(> .is-window-titlebar) ~ .settings-dialog-backdrop > .settings-dialog-surface {
+  max-height: calc(100% - 16px);
+}
+.minerva-desktop-app-navigation {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.minerva-desktop-grading-welcome {
+  display: grid;
+  min-height: 100%;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.minerva-desktop-grading-welcome > svg { color: var(--accent); }
+.minerva-desktop-grading-welcome .minerva-desktop-action { border: 1px solid var(--desktop-line); }
+.minerva-desktop .minerva-desktop-appbar .minerva-desktop-icon:disabled,
+.minerva-desktop .minerva-desktop-appbar .minerva-desktop-icon:disabled:hover {
+  opacity: .36;
+  cursor: default;
+  background: transparent;
+}
+.minerva-desktop-area-rail {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 var(--desktop-area-rail-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 5px;
+  border-right: 1px solid var(--desktop-line);
+  background: var(--desktop-shell-fill);
+}
+.minerva-desktop-area-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--area-tile-w, 37px);
+  height: var(--area-tile-h, 37px);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--area-tile-x, 7px), var(--area-tile-y, 10px), 0);
+  transition: opacity 140ms ease;
+  will-change: transform;
+}
+.minerva-desktop-area-bar {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  z-index: 2;
+  width: 2px;
+  height: var(--area-bar-h, 19px);
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, var(--area-bar-y, 19px), 0);
+  transition: opacity 140ms ease;
+  will-change: transform, height;
+}
+.minerva-desktop-area-rail[data-indicator-ready="true"][data-indicator-active="true"] > .minerva-desktop-area-tile,
+.minerva-desktop-area-rail[data-indicator-ready="true"][data-indicator-active="true"] > .minerva-desktop-area-bar {
+  opacity: 1;
+}
+.minerva-desktop-area-rail[data-indicator-animated="true"] > .minerva-desktop-area-tile {
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
+}
+.minerva-desktop-area-rail[data-indicator-animated="true"] > .minerva-desktop-area-bar {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
+}
+.minerva-desktop-area-rail > button {
+  width: 37px;
+  height: 37px;
+  position: relative;
+  z-index: 1;
+  transition: color 160ms ease, background-color 130ms ease, transform 110ms ease;
+}
+.minerva-desktop-area-rail > button[data-desktop-area]:active {
+  transform: scale(0.92);
+}
+.minerva-desktop-area-rail > button[data-desktop-area] > svg {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.minerva-desktop-area-rail > button[data-desktop-area][aria-current="page"] > svg {
+  transform: scale(1.05);
+}
+.minerva-desktop-area-rail > .minerva-desktop-settings {
+  margin-top: auto;
+  transition: transform 130ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.minerva-desktop-settings:active {
+  transform: scale(0.9);
+}
+
+.minerva-desktop-settings > svg {
+  transition: transform 300ms cubic-bezier(0.2, 0.78, 0.2, 1);
+}
+
+.minerva-desktop-settings[aria-expanded="true"] {
+  background: var(--bg-selected);
+  color: var(--text);
+}
+
+.minerva-desktop-settings[aria-expanded="true"] > svg {
+  transform: rotate(30deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minerva-desktop-area-tile,
+  .minerva-desktop-area-bar,
+  .minerva-desktop-area-rail[data-indicator-animated="true"] > .minerva-desktop-area-tile,
+  .minerva-desktop-area-rail[data-indicator-animated="true"] > .minerva-desktop-area-bar,
+  .minerva-desktop-area-rail > button,
+  .minerva-desktop-area-rail > button[data-desktop-area] > svg,
+  .minerva-desktop-area-rail > .minerva-desktop-settings,
+  .minerva-desktop-settings > svg {
+    transition: none;
+  }
+
+  .minerva-desktop-area-rail > button[data-desktop-area]:active,
+  .minerva-desktop-area-rail > button[data-desktop-area][aria-current="page"] > svg,
+  .minerva-desktop-settings:active,
+  .minerva-desktop-settings[aria-expanded="true"] > svg {
+    transform: none;
+  }
+}
+.minerva-desktop-area-rail > button[aria-current="page"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.minerva-desktop-area-rail > button[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 9px auto 9px -6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.minerva-desktop-area-rail[data-indicator-ready="true"][data-indicator-active="true"] > button[data-desktop-area][aria-current="page"] {
+  background: transparent;
+}
+.minerva-desktop-area-rail[data-indicator-ready="true"][data-indicator-active="true"] > button[data-desktop-area][aria-current="page"]::before {
+  content: none;
+}
+.minerva-desktop .minerva-desktop-sidebar-title {
+  padding-inline: 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+.minerva-desktop-sidebar-title[data-desktop-view="agent"] {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+}
+.minerva-desktop .minerva-workbench-list {
+  max-height: none;
+  margin: 0;
+  padding: 6px 8px 20px;
+  border-left: 0;
+  overflow-y: visible;
+}
+.minerva-desktop .minerva-workbench-list > p {
+  padding: 8px 12px;
+}
+.minerva-desktop .minerva-workbench-item {
+  min-height: var(--sidebar-row-height);
+  padding: 0 8px 0 var(--sidebar-session-indent);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.minerva-desktop .minerva-workbench-item:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.minerva-desktop .minerva-workbench-item.is-active {
+  background: var(--bg-selected);
+  color: var(--text);
+  box-shadow: none;
+}
+.minerva-desktop .minerva-workbench-sliding-list::before {
+  border-radius: 12px;
+  background: var(--bg-selected);
+  box-shadow: none;
+}
+.minerva-desktop .minerva-workbench-sliding-list[data-indicator-ready="true"][data-indicator-active="true"] .minerva-workbench-item.is-active {
+  background: transparent;
+}
+.minerva-desktop .minerva-main-column {
+  border-radius: 15px;
+  margin: 7px 8px 8px;
+}
+.minerva-desktop .desktop-sidebar-resize-handle {
+  z-index: 231;
+}
+.minerva-desktop .desktop-sidebar-resize-handle:has(+ .minerva-main-column[data-chat-active="true"])::after {
+  top: var(--workspace-paper-corner-radius);
+}
+.minerva-desktop .minerva-main-column[data-chat-active="true"] {
+  border-radius: var(--workspace-paper-corner-radius) 0 0 0;
+  margin: 0;
+}
+.minerva-desktop .minerva-main-column:has(.assignment-center) {
+  border-radius: 0;
+  margin: 0;
+}
+@media (min-width: 960px) {
+  .minerva-desktop .right-panel-container.right-panel-open {
+    margin: 7px 8px 8px 0;
+    border: 1px solid var(--desktop-line);
+    border-radius: 15px;
+  }
+}
+@media (width <= 640px) {
+  .minerva-desktop { --desktop-area-rail-width: 44px; }
+  .minerva-desktop-area-rail > button { width: 32px; }
+  .minerva-desktop-appbar { padding-inline: 5px; }
+}

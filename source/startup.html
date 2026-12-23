@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minerva</title>
+  <style>
+    /* web-theme-tokens */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    /* web-startup-styles */
+    .minerva-startup-splash {
+      background-color: var(--desktop-shell-fill);
+      background-image: linear-gradient(180deg, transparent, var(--bg) 112px);
+    }
+    .minerva-startup-splash::before {
+      background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 34%);
+      mask-image: linear-gradient(180deg, transparent, black 112px);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .minerva-startup-splash.is-leaving,
+      .minerva-startup-splash.is-leaving .minerva-startup-mark {
+        animation-duration: 200ms;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="minerva-startup-splash" role="status" aria-label="Minerva 正在加载" aria-live="polite">
+    <button class="minerva-startup-theme" type="button" aria-label="切换到深色">
+      <svg class="minerva-startup-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.501 6.501 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
+      </svg>
+      <svg class="minerva-startup-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+      </svg>
+    </button>
+    <div class="minerva-startup-stage">
+      <span class="minerva-startup-mark" aria-hidden="true">
+        <span class="minerva-startup-shine">Minerva</span>
+        <span class="minerva-startup-dot"><span class="minerva-startup-dot-glyph">.</span></span>
+      </span>
+    </div>
+  </div>
+  <script>
+    const host = window.chrome.webview;
+    const splash = document.querySelector(".minerva-startup-splash");
+    const themeButton = document.querySelector(".minerva-startup-theme");
+    const prefersDark = matchMedia("(prefers-color-scheme: dark)");
+    const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const themePreferences = ["light", "dark", "auto"];
+    const pixel = document.createElement("canvas").getContext("2d");
+
+    function readPreference() {
+      try {
+        const value = localStorage.getItem("pi-theme");
+        if (themePreferences.includes(value)) return value;
+      } catch {}
+      return "auto";
+    }
+
+    function isDarkTheme(preference) {
+      return preference === "dark" || (preference === "auto" && prefersDark.matches);
+    }
+
+    function applyTheme(preference) {
+      const dark = isDarkTheme(preference);
+      document.documentElement.classList.toggle("dark", dark);
+      themeButton.setAttribute("aria-label", dark ? "切换到浅色" : "切换到深色");
+      host.postMessage(dark ? "minerva-frame:dark" : "minerva-frame:light");
+      if (pixel) {
+        pixel.fillStyle = getComputedStyle(splash).backgroundColor;
+        pixel.fillRect(0, 0, 1, 1);
+        const rgb = pixel.getImageData(0, 0, 1, 1).data.subarray(0, 3);
+        const hex = Array.from(rgb, channel => channel.toString(16).padStart(2, "0")).join("");
+        host.postMessage("minerva-frame:palette:#" + hex);
+      }
+    }
+
+    let preference = readPreference();
+    applyTheme(preference);
+    prefersDark.addEventListener("change", () => applyTheme(preference));
+    themeButton.addEventListener("click", () => {
+      preference = isDarkTheme(preference) ? "light" : "dark";
+      try { localStorage.setItem("pi-theme", preference); } catch {}
+      const apply = () => applyTheme(preference);
+      if (!document.startViewTransition || prefersReducedMotion.matches) {
+        apply();
+        return;
+      }
+      const { left, top, width, height } = themeButton.getBoundingClientRect();
+      const x = left + width / 2;
+      const y = top + height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.startViewTransition(apply).ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 450, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+        );
+      }).catch(() => {});
+    });
+
+    host.addEventListener("message", async function reveal({ data }) {
+      if (data !== "minerva:reveal") return;
+      host.removeEventListener("message", reveal);
+      themeButton.disabled = true;
+      splash.classList.add("is-leaving");
+      const fade = splash.getAnimations().find(animation => animation.animationName === "minerva-startup-curtain-out");
+      if (fade) await fade.finished.catch(() => {});
+      host.postMessage("minerva:splash-finished");
+    });
+    host.postMessage("minerva:splash-ready");
+  </script>
+</body>
+</html>

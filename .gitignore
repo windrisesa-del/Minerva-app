@@ -1,0 +1,37 @@
+# Bundled portable runtime (Node, Git, WebView2, user home/sessions/auth, logs, tmp)
+/local/runtime/
+
+# Local database migration dumps & temporary migration notes
+/local/migration/
+/local/migration-notes/
+
+# Legacy experimental WinUI preview build outputs (source stays in /source/)
+/WinUI preview/
+
+# Desktop shell build artifacts & backups
+/source/bin/
+/source/obj/
+/*.bak
+/Minerva.caption-test.exe
+/Minerva.caption-verify.exe
+
+# Temporary UI/caption verification scripts & screenshots
+/.caption-verify-src/
+/.caption-*.png
+/caption-native-verify.py
+/caption-verify.mjs
+/caption-web-edit.py
+
+# Local agent planning notes
+/task_plan.md
+/findings.md
+/progress.md
+
+# Local mock homework test folders
+/模拟作业_*/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,32 @@
+.minerva-topbar-title > span {
+  display: block;
+  margin-inline: var(--sidebar-title-start, 0px) var(--sidebar-title-end, 0px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (width > 640px) {
+  .panel-resize-handle.sidebar-left-handle {
+    right: auto;
+    left: -6px;
+  }
+
+  .sidebar-container[data-sidebar-dock="right"] .sidebar-left-handle {
+    display: none;
+  }
+
+  .sidebar-height-handle.sidebar-top-handle {
+    top: -6px;
+    bottom: auto;
+  }
+
+  .sidebar-container[data-sidebar-resizing="width"] .sidebar-left-handle:not(:hover):not(:focus-visible)::after,
+  .sidebar-container[data-sidebar-resizing="height"] .sidebar-top-handle:not(:hover):not(:focus-visible)::after {
+    background: transparent;
+  }
+
+  .sidebar-container[data-sidebar-resizing="left"] .sidebar-left-handle::after,
+  .sidebar-container[data-sidebar-resizing="top"] .sidebar-top-handle::after {
+    background: color-mix(in srgb, var(--text-muted) 70%, var(--border));
+  }
+}
